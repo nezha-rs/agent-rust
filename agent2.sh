@@ -564,6 +564,14 @@ arm_has_neon() {
     return 1
 }
 
+arm_has_vfpv4() {
+    cpu_features="$(sed -n 's/^[Ff]eatures[[:space:]]*:[[:space:]]*//p' "$CPUINFO_PATH" 2>/dev/null | head -n 1)"
+    case " $cpu_features " in
+        *" vfpv4 "*) return 0 ;;
+    esac
+    return 1
+}
+
 select_asset() {
     os="$1"
     arch="$2"
@@ -663,8 +671,8 @@ arm_rust_arch() {
     cpu_arch="$(sed -n 's/^CPU architecture[[:space:]]*:[[:space:]]*//p' "$CPUINFO_PATH" 2>/dev/null | head -n 1)"
     case "$cpu_arch" in
         7|8|9)
-            # The published ARMv7 hard-float asset also requires NEON.
-            if arm_has_vfp && arm_has_neon; then
+            # The published ARMv7 hard-float asset requires VFPv4 and NEON.
+            if arm_has_vfp && arm_has_vfpv4 && arm_has_neon; then
                 printf 'armv7_hardfloat\n'
             else
                 printf 'armv7_softfloat\n'
